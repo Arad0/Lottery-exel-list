@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>چاپ قرعه کشی</title>
+    <style>
+        /* تنظیمات کلی صفحه */
+        body {
+            font-family: 'Tahoma', 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+
+        /* استایل قسمت ورودی (که موقع پرینت مخفی میشه) */
+        .input-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto 20px auto;
+            text-align: center;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        /* استایل جدول قرعه کشی */
+        #grid-container {
+            display: grid;
+            /* دقیقا  ستون مساوی */
+            grid-template-columns: repeat(10, 1fr); 
+            width: 100%;
+            border-top: 1px solid #000;
+            border-left: 1px solid #000;
+            background: white;
+            display: none; /* اولش مخفیه تا وقتی دکمه رو بزنی */
+        }
+
+        .grid-item {
+            border-right: 1px solid #000;
+            border-bottom: 1px solid #000;
+            /* ارتفاع تقریبی 2 سانتیمتر */
+            height: 2cm; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 12px; /* سایز فونت رو میتونی کم و زیاد کنی */
+            padding: 2px;
+            overflow: hidden;
+            word-wrap: break-word;
+        }
+
+        /* تنظیمات مخصوص پرینت (Ctrl+P) */
+        @media print {
+            @page {
+                size: A4;
+                margin: 1cm; /* حاشیه کاغذ */
+            }
+
+            body {
+                background-color: white;
+                padding: 0;
+            }
+
+            .input-section {
+                display: none !important; /* مخفی کردن باکس ورودی در پرینت */
+            }
+
+            #grid-container {
+                display: grid !important;
+                width: 100%;
+            }
+            
+            /* جلوگیری از شکستن بد سلول‌ها بین صفحات */
+            .grid-item {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="input-section">
+        <h3>لیست اسامی را اینجا Paste کنید</h3>
+        <p>اسامی باید زیر هم باشند (همونطوری که از اکسل کپی می‌کنی)</p>
+        <textarea id="nameInput" placeholder="مثال:&#10;علی&#10;حسن&#10;رضا..."></textarea>
+        <br>
+        <button onclick="generateGrid()">ساخت جدول و پرینت</button>
+    </div>
+
+    <div id="grid-container"></div>
+
+    <script>
+        function generateGrid() {
+            // 1. گرفتن متن از باکس
+            const rawText = document.getElementById('nameInput').value;
+
+            // 2. تبدیل متن به آرایه (بر اساس خط جدید \n) و حذف خطوط خالی
+            // split: جدا کردن بر اساس اینتر
+            // trim: حذف فاصله‌های اضافی
+            // filter: حذف خط‌های خالی که اسمی توش نیست
+            const names = rawText.split('\n').map(name => name.trim()).filter(name => name !== '');
+
+            if (names.length === 0) {
+                alert('لطفا اول اسامی را وارد کنید!');
+                return;
+            }
+
+            // 3. پیدا کردن دیو اصلی
+            const container = document.getElementById('grid-container');
+            container.innerHTML = ''; // پاک کردن محتوای قبلی
+            container.style.display = 'grid'; // نمایش جدول
+
+            // 4. ساخت خانه برای هر اسم
+            names.forEach(name => {const cell = document.createElement('div');
+                cell.className = 'grid-item';
+                cell.textContent = name;
+                container.appendChild(cell);
+            });
+
+            // 5. باز کردن پنجره پرینت به صورت خودکار بعد از کمی مکث
+            setTimeout(() => {
+                window.print();
+            }, 500);
+        }
+    </script>
+</body>
+</html>
